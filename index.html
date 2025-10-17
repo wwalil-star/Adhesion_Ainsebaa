@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>WANDERERS – Off The Beaten Path</title>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=Montserrat:wght@300;400;600&display=swap" rel="stylesheet">
+  <style>
+    :root{
+      --red:#b90000;
+      --dark:#222;
+      --muted:#666;
+      --paper:#f7f6f5;
+      --line:rgba(0,0,0,0.12);
+      --container-w:920px;
+    }
+    *{box-sizing:border-box}
+    body{
+      font-family:'Montserrat',system-ui,Segoe UI,Roboto,Arial;
+      background:var(--paper);
+      color:var(--dark);
+      padding:18px;
+      display:flex;justify-content:center;
+    }
+    .card{
+      width:100%;max-width:var(--container-w);
+      background:white;
+      border-radius:10px;
+      padding:22px 26px;
+      box-shadow:0 6px 20px rgba(0,0,0,0.06);
+      border:1px solid var(--line);
+    }
+    header{display:flex;flex-direction:column;align-items:center;gap:6px}
+    header img.logo{max-width:760px;width:100%;height:auto;object-fit:contain}
+    header .subtitle{font-family:'Playfair Display',serif;color:var(--muted);font-size:16px}
+    form{margin-top:12px}
+    .grid{
+      display:grid;
+      grid-template-columns:1fr 1fr;
+      gap:12px 20px;
+      align-items:start;
+    }
+    label.field{
+      display:block;padding:6px 8px;border:1px dashed var(--line);border-radius:6px;background:linear-gradient(0deg,rgba(0,0,0,0.01),transparent);
+      height:56px;position:relative;overflow:hidden
+    }
+    label.field span.label-text{position:absolute;left:8px;top:8px;font-size:13px;color:var(--muted)}
+    label.field input, label.field select{
+      position:absolute;left:8px;bottom:8px;width:calc(100% - 16px);border:none;background:transparent;font-size:15px;padding:0;margin:0;outline:none
+    }
+    .full{grid-column:1 / -1}
+    .actions{display:flex;gap:10px;justify-content:flex-end;margin-top:16px}
+    button.primary{background:var(--red);color:white;border:none;padding:12px 18px;border-radius:8px;font-weight:600;cursor:pointer}
+    button.secondary{background:transparent;border:1px solid var(--line);padding:10px 14px;border-radius:8px;cursor:pointer}
+    @media (max-width:720px){
+      .grid{grid-template-columns:1fr}
+      label.field{height:64px}
+      header img.logo{max-width:420px}
+    }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <header>
+      <img class="logo" src="logo.png" alt="WANDERERS logo" />
+    </header>
+    <form id="wandForm">
+      <div class="grid">
+        <label class="field full"><span class="label-text">NOM :</span><input name="nom" type="text" required /></label>
+        <label class="field full"><span class="label-text">PRÉNOM :</span><input name="prenom" type="text" required /></label>
+        <label class="field"><span class="label-text">NIVEAU D'ÉTUDE :</span><input name="niveau" type="text" required /></label>
+        <label class="field"><span class="label-text">TAILLE :</span>
+          <select name="taille" required>
+            <option value="">-- Choisir --</option>
+            <option>S</option><option>M</option><option>L</option><option>XL</option>
+            <option>XXL</option><option>XXXL</option><option>4XL</option><option>ENFANT</option>
+          </select>
+        </label>
+        <label class="field"><span class="label-text">PROFESSION :</span><input name="profession" type="text" required /></label>
+        <label class="field"><span class="label-text">ÂGE :</span><input name="age" type="number" min="0" required /></label>
+        <label class="field full"><span class="label-text">TÉLÉPHONE :</span><input name="telephone" type="tel" required /></label>
+        <label class="field full"><span class="label-text">CELLULE :</span><input name="cellule" type="text" required /></label>
+        <label class="field full"><span class="label-text">QUARTIER :</span><input name="quartier" type="text" required /></label>
+      </div>
+      <div class="actions">
+        <button type="button" class="secondary" onclick="document.getElementById('wandForm').reset()">Effacer</button>
+        <button type="submit" class="primary">Envoyer</button>
+      </div>
+    </form>
+  </div>
+  <script>
+    const WEBHOOK_URL = 'https://script.google.com/macros/s/AKfycbzBw7eQIrp09NMrD2kWuZr1pKOB5ZklkkbeDM_YUnyaoXlYHWUSNpt_EtqpW0HFfkpg/exec';
+    const form = document.getElementById('wandForm');
+
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const fd = new FormData(form);
+      const payload = {};
+
+      // جميع الحقول إلزامية
+      const requiredFields = ['nom', 'prenom', 'niveau', 'taille', 'profession', 'age', 'telephone', 'cellule', 'quartier'];
+      let missing = false;
+      for (const field of requiredFields) {
+        const value = fd.get(field);
+        payload[field] = value;
+        if (!value || value.trim() === '') missing = true;
+      }
+
+      // تحقق من جميع الخانات
+      if (missing) {
+        alert('يجب عليك ملأ جميع الخانات');
+        return;
+      }
+
+      try {
+        const res = await fetch(WEBHOOK_URL, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload)
+        });
+        if (res.ok) {
+          alert('مرحبا بك في عائلة الوينرز!\nشكرا لقد تم قبول طلبك');
+          form.reset();
+        } else {
+          alert('حدث خطأ تقني، المرجو المحاولة لاحقًا');
+        }
+      } catch (err) {
+        alert('خطأ في الاتصال: ' + err.message);
+      }
+    });
+  </script>
+</body>
+</html>
